@@ -19,7 +19,8 @@
     "최소공배수",
     "에라토스테네스",
     "날짜 계산",
-    "소인수분해"
+    "소인수분해",
+    "오일러 피"
   ],
   "python": {
     "items": [
@@ -50,6 +51,13 @@
         "does": "체를 돌리며 각 수의 가장 작은 소인수를 적어 두면, 그 값으로 1이 될 때까지 나누기만 해서 소인수분해가 끝나요.",
         "when": "N 이하의 수 여러 개(수만~수십만 개)를 모두 소인수분해해야 할 때 써요.",
         "complexity": "체 O(N log log N), 수 하나 분해 O(log x)"
+      },
+      {
+        "name": "오일러 피 함수 체",
+        "signature": "phi = list(range(N + 1)); 소수 p 마다 phi[x] -= phi[x] // p (x 는 p 의 배수)",
+        "does": "1..N 의 모든 x 에 대해 1..x 중 x 와 서로소인 수의 개수 phi[x] 를 한꺼번에 구해요. phi[p] == p 로 남아 있으면 p 가 소수예요.",
+        "when": "여러 수의 서로소 개수(기약분수 개수 등)를 한 번에 알아야 할 때 써요.",
+        "complexity": "O(N log log N)"
       },
       {
         "name": "약수 나열",
@@ -95,6 +103,11 @@
         "title": "가장 작은 소인수 체로 소인수분해",
         "code": "N = 100\nspf = list(range(N + 1))          # spf[x] = x 를 나누는 가장 작은 소수\nfor i in range(2, int(N ** 0.5) + 1):\n    if spf[i] == i:               # i 가 소수일 때만\n        for j in range(i * i, N + 1, i):\n            if spf[j] == j:       # 아직 더 작은 소인수가 없을 때만 적기\n                spf[j] = i\n\n\ndef factorize(x):\n    res = {}\n    while x > 1:                  # 1 은 소인수가 없어요\n        p = spf[x]\n        res[p] = res.get(p, 0) + 1\n        x //= p\n    return res\n\n\nfor x in [1, 12, 60, 97, 100]:\n    print(x, factorize(x))\n",
         "output": "1 {}\n12 {2: 2, 3: 1}\n60 {2: 2, 3: 1, 5: 1}\n97 {97: 1}\n100 {2: 2, 5: 2}\n"
+      },
+      {
+        "title": "오일러 피 함수 체",
+        "code": "from math import gcd\n\nN = 12\nphi = list(range(N + 1))          # phi[x] 를 x 로 시작\nfor p in range(2, N + 1):\n    if phi[p] == p:               # 아직 손대지 않았으면 p 는 소수\n        for x in range(p, N + 1, p):\n            phi[x] -= phi[x] // p # x 에 (1 - 1/p) 를 곱하는 것과 같아요\n\nprint(phi[1:])\n# 직접 세어 본 값과 비교: 1..x 중 x 와 서로소인 수의 개수\nprint(all(phi[x] == sum(1 for k in range(1, x + 1) if gcd(k, x) == 1)\n          for x in range(1, N + 1)))\n",
+        "output": "[1, 1, 2, 2, 4, 2, 6, 4, 6, 4, 10, 4]\nTrue\n"
       },
       {
         "title": "음수의 몫과 나머지",
@@ -161,6 +174,13 @@
         "complexity": "체 O(N log log N), 수 하나 분해 O(log x)"
       },
       {
+        "name": "오일러 피 함수 체",
+        "signature": "vector<int> phi(N + 1); iota(...); 소수 p 마다 phi[x] -= phi[x] / p",
+        "does": "1..N 의 모든 x 에 대해 x 와 서로소인 1..x 의 개수를 한꺼번에 구해요. phi 값은 x 이하라 int 로 충분해요.",
+        "when": "여러 수의 서로소 개수를 미리 구해 두고 여러 번 꺼내 쓸 때 써요.",
+        "complexity": "O(N log log N)"
+      },
+      {
         "name": "약수 나열",
         "signature": "for (long long i = 1; i * i <= n; i++) if (n % i == 0) { ... i, n / i ... }",
         "does": "i 와 n / i 를 짝으로 넣어요. 같으면 한 번만 넣어요.",
@@ -204,6 +224,11 @@
         "title": "가장 작은 소인수 체로 소인수분해",
         "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    const int N = 100;\n    vector<int> spf(N + 1);\n    iota(spf.begin(), spf.end(), 0);       // spf[x] = x 로 시작\n    for (int i = 2; i * i <= N; i++)\n        if (spf[i] == i)                   // i 가 소수일 때만\n            for (int j = i * i; j <= N; j += i)\n                if (spf[j] == j) spf[j] = i;\n\n    for (int x : {1, 12, 60, 97, 100}) {\n        cout << x << \":\";\n        int y = x;\n        while (y > 1) {                    // 1 은 소인수가 없어요\n            int p = spf[y], e = 0;\n            while (y % p == 0) { y /= p; e++; }\n            cout << ' ' << p << '^' << e;\n        }\n        cout << '\\n';\n    }\n}\n",
         "output": "1:\n12: 2^2 3^1\n60: 2^2 3^1 5^1\n97: 97^1\n100: 2^2 5^2\n"
+      },
+      {
+        "title": "오일러 피 함수 체",
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    const int N = 12;\n    vector<int> phi(N + 1);\n    iota(phi.begin(), phi.end(), 0);       // phi[x] = x 로 시작\n    for (int p = 2; p <= N; p++)\n        if (phi[p] == p)                   // 아직 손대지 않았으면 p 는 소수\n            for (int x = p; x <= N; x += p)\n                phi[x] -= phi[x] / p;      // x 에 (1 - 1/p) 를 곱하는 것과 같아요\n\n    for (int x = 1; x <= N; x++) printf(\"%d%c\", phi[x], x == N ? '\\n' : ' ');\n    bool ok = true;\n    for (int x = 1; x <= N; x++) {\n        int cnt = 0;\n        for (int k = 1; k <= x; k++) if (gcd(k, x) == 1) cnt++;\n        if (cnt != phi[x]) ok = false;\n    }\n    printf(\"%s\\n\", ok ? \"true\" : \"false\");\n}\n",
+        "output": "1 1 2 2 4 2 6 4 6 4 10 4\ntrue\n"
       },
       {
         "title": "음수의 몫과 나머지",
@@ -251,6 +276,10 @@
     {
       "situation": "범위 안의 수 여러 개를 모두 소인수분해해야 할 때",
       "use": "가장 작은 소인수 체를 한 번 만들고 그 값으로 나누기"
+    },
+    {
+      "situation": "1..N 의 각 수와 서로소인 수의 개수가 모두 필요할 때",
+      "use": "오일러 피 함수 체(phi[x] = x 로 시작해 소수 p 의 배수마다 phi[x] // p 빼기)"
     },
     {
       "situation": "a^b 를 어떤 수로 나눈 나머지가 필요할 때",
